@@ -38,9 +38,23 @@ function tidyDots(container) {
     }
 }
 
+/* NOS levert ISO-8859-1; een apostrof (’) komt daardoor binnen als '?'
+   (VVD?er, Zembla?s). Herstel dat in tekstnodes: '?' tussen een letter en
+   een kleine letter is vrijwel altijd een apostrof. */
+function fixApostrophes(root) {
+    const walker = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+        if (node.nodeValue.includes('?')) {
+            node.nodeValue = node.nodeValue.replace(/(\p{L})\?(?=\p{Ll})/gu, '$1\'');
+        }
+    }
+}
+
 function inject(text, containerId) {
     const parser = new DOMParser();
     const HTMLDocument = parser.parseFromString(text, 'text/html');
+    fixApostrophes(HTMLDocument.body);
     const container = document.getElementById(containerId);
     if (containerId === 'container2') {
         const titleLine = HTMLDocument.body.querySelector('.yellow.bg-blue');
